@@ -1,127 +1,32 @@
-const express = require("express");
-const cors = require("cors");
+require("dotenv").config();
 const mongoose = require("mongoose");
+const { createApp } = require("./src/app");
+const { createMongoRepository } = require("./src/repositories/mongoRepository");
+const { createMemoryRepository } = require("./src/repositories/memoryRepository");
 
-const app = express();
-app.use(cors());
 const port = process.env.PORT || 4000;
-// Connect to MongoDB
-mongoose.connect(
-  "mongodb://vaishalinile896:vaibhavi1027@ac-h0jbzen-shard-00-00.tjcwitb.mongodb.net:27017,ac-h0jbzen-shard-00-01.tjcwitb.mongodb.net:27017,ac-h0jbzen-shard-00-02.tjcwitb.mongodb.net:27017/?ssl=true&replicaSet=atlas-fy9xn5-shard-0&authSource=admin&retryWrites=true&w=majority&appName=ChargeMate",
-  {}
-);
+const mode = (process.env.DATA_MODE || "live").toLowerCase();
+const corsOrigin = process.env.CORS_ORIGIN;
 
-const db = mongoose.connection;
-
-db.on("error", (error) => {
-  console.error("Error connecting to MongoDB:", error);
-});
-
-db.once("open", () => {
-  console.log("Connected to MongoDB");
-
-  // Start the server after the database connection is established
-  app.listen(port, () => {
-    console.log(`Example app listening on port ${port}`);
+if (mode === "demo") {
+  const app = createApp({ repository: createMemoryRepository(), corsOrigin });
+  app.listen(port, () => console.log(`ChargeMate API (DEMO data) listening on port ${port}`));
+} else {
+  const uri = process.env.MONGODB_URI;
+  if (!uri) {
+    console.error("MONGODB_URI is not set. Set it (see .env.example) or run with DATA_MODE=demo.");
+    process.exit(1);
+  }
+  const app = createApp({
+    repository: createMongoRepository(),
+    corsOrigin,
+    isDbReady: () => mongoose.connection.readyState === 1,
   });
-});
-
-// creating Schema
-const userSchema = new mongoose.Schema({
-  name: String,
-  mobile: String,
-  email: String,
-  password: String,
-  user_id: String,
-  role: String,
-});
-// charging station schema
-const chargingStationSchema = new mongoose.Schema({
-  name: {
-    type: String,
-    required: true,
-  },
-  location: {
-    type: String,
-    required: true,
-  },
-  hours: String,
-  phone: String,
-  emails: [String],
-  coordinates: {
-    latitude: {
-      type: Number,
-      required: true,
-    },
-    longitude: {
-      type: Number,
-      required: true,
-    },
-  },
-  reviewsCount: {
-    type: Number,
-    default: 0,
-  },
-  totalScore: {
-    type: Number,
-    default: 0,
-  },
-  website: String,
-  category: String,
-  claimed: {
-    type: Boolean,
-    default: false,
-  },
-});
-
-const bookingSchema = new mongoose.Schema({
-  bk_id: String,
-  user_id: String,
-  st_id: String,
-  completed: {
-    type: Boolean,
-    default: false,
-  },
-  slot: String,
-  tr_id: String,
-});
-const transactionSchema = new mongoose.Schema({
-  tr_id: String,
-  user_id: String,
-  st_id: String,
-  completed: {
-    type: Boolean,
-    default: false,
-  },
-  amount: String,
-  type: String,
-  bk_id: String,
-});
-const ChargingStation = mongoose.model("Stations", chargingStationSchema);
-
-// collection part
-const User = mongoose.model("User", userSchema);
-
-const Bookings = mongoose.model("Bookings", bookingSchema);
-const Transactions = mongoose.model("Transactions", transactionSchema);
-
-// Route to get stations
-app.get("/Backend/test/stations", async (request, response) => {
-  try {
-    const stations = await ChargingStation.find({});
-    response.json(stations);
-  } catch (error) {
-    console.error("Error fetching stations:", error);
-    response.status(500).json({ error: error.message });
-  }
-});
-
-app.get("/Backend/test/users", async (request, response) => {
-  try {
-    const users = await User.find({});
-    response.json(users);
-  } catch (error) {
-    console.error("Error fetching stations:", error);
-    response.status(500).json({ error: error.message });
-  }
-});
+  // Start listening immediately so health checks and clear 503s work even while the DB is down.
+  app.listen(port, () => console.log(`ChargeMate API listening on port ${port}`));
+  mongoose
+    .connect(uri, { serverSelectionTimeoutMS: 10000 })
+    .then(() => console.log("Connected to MongoDB"))
+    .catch((error) => console.error("Error connecting to MongoDB:", error.message));
+  mongoose.connection.on("error", (error) => console.error("MongoDB error:", error.message));
+}
