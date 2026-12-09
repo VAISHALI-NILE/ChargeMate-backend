@@ -1,0 +1,561 @@
+{
+  "_notice": "FICTIONAL SAMPLE DATA for ChargeMate demo mode. These stations, networks, prices and phone numbers are invented and must never be presented as real.",
+  "stations": [
+    {
+      "id": "demo-001",
+      "name": "Kranti Chowk Parking Hub",
+      "address": "Kranti Chowk, Adalat Road",
+      "city": "Chhatrapati Sambhajinagar",
+      "latitude": 19.8762,
+      "longitude": 75.3433,
+      "network": "VoltLane",
+      "connectors": [
+        {
+          "type": "CCS2",
+          "powerKw": 60,
+          "count": 2
+        },
+        {
+          "type": "Type 2",
+          "powerKw": 22,
+          "count": 2
+        }
+      ],
+      "pricing": "₹18/kWh (DC), ₹12/kWh (AC)",
+      "hours": "Open 24 hours",
+      "amenities": [
+        "Parking",
+        "Restrooms"
+      ],
+      "phone": "+91 90000 00101",
+      "website": null
+    },
+    {
+      "id": "demo-002",
+      "name": "Jalna Road Highway Stop",
+      "address": "Jalna Road, near Seven Hills",
+      "city": "Chhatrapati Sambhajinagar",
+      "latitude": 19.8822,
+      "longitude": 75.357,
+      "network": "GridPoint",
+      "connectors": [
+        {
+          "type": "CCS2",
+          "powerKw": 120,
+          "count": 2
+        },
+        {
+          "type": "CHAdeMO",
+          "powerKw": 50,
+          "count": 1
+        }
+      ],
+      "pricing": "₹21/kWh",
+      "hours": "Open 24 hours",
+      "amenities": [
+        "Café",
+        "Restrooms",
+        "Wi-Fi"
+      ],
+      "phone": "+91 90000 00102",
+      "website": null
+    },
+    {
+      "id": "demo-003",
+      "name": "Prozone Mall Level B1",
+      "address": "Prozone Mall, Chikalthana MIDC",
+      "city": "Chhatrapati Sambhajinagar",
+      "latitude": 19.877,
+      "longitude": 75.381,
+      "network": "VoltLane",
+      "connectors": [
+        {
+          "type": "CCS2",
+          "powerKw": 30,
+          "count": 2
+        },
+        {
+          "type": "Type 2",
+          "powerKw": 7.4,
+          "count": 4
+        }
+      ],
+      "pricing": "₹16/kWh",
+      "hours": "10:00 – 22:00",
+      "amenities": [
+        "Shopping",
+        "Food court",
+        "Parking"
+      ],
+      "phone": null,
+      "website": null
+    },
+    {
+      "id": "demo-004",
+      "name": "Cidco N-1 Community Charger",
+      "address": "Cidco N-1, near Town Centre",
+      "city": "Chhatrapati Sambhajinagar",
+      "latitude": 19.8695,
+      "longitude": 75.372,
+      "network": "Ampora",
+      "connectors": [
+        {
+          "type": "Type 2",
+          "powerKw": 7.4,
+          "count": 2
+        },
+        {
+          "type": "Bharat AC-001",
+          "powerKw": 10,
+          "count": 2
+        }
+      ],
+      "pricing": null,
+      "hours": "06:00 – 23:00",
+      "amenities": [
+        "Parking"
+      ],
+      "phone": "+91 90000 00104",
+      "website": null
+    },
+    {
+      "id": "demo-005",
+      "name": "Railway Station Forecourt",
+      "address": "Station Road, Railway Station",
+      "city": "Chhatrapati Sambhajinagar",
+      "latitude": 19.8636,
+      "longitude": 75.3209,
+      "network": "GridPoint",
+      "connectors": [
+        {
+          "type": "CCS2",
+          "powerKw": 60,
+          "count": 1
+        },
+        {
+          "type": "Bharat DC-001",
+          "powerKw": 15,
+          "count": 2
+        }
+      ],
+      "pricing": "₹19/kWh",
+      "hours": "Open 24 hours",
+      "amenities": [
+        "Parking",
+        "Restrooms"
+      ],
+      "phone": "+91 90000 00105",
+      "website": null
+    },
+    {
+      "id": "demo-006",
+      "name": "Beed Bypass Fuel Plaza",
+      "address": "Beed Bypass Road, Satara Parisar",
+      "city": "Chhatrapati Sambhajinagar",
+      "latitude": 19.846,
+      "longitude": 75.356,
+      "network": "ChargeHub Demo",
+      "connectors": [
+        {
+          "type": "CCS2",
+          "powerKw": 150,
+          "count": 2
+        },
+        {
+          "type": "CCS2",
+          "powerKw": 60,
+          "count": 2
+        }
+      ],
+      "pricing": "₹22/kWh",
+      "hours": "Open 24 hours",
+      "amenities": [
+        "Café",
+        "Restrooms",
+        "Convenience store"
+      ],
+      "phone": "+91 90000 00106",
+      "website": null
+    },
+    {
+      "id": "demo-007",
+      "name": "Waluj MIDC Workplace Chargers",
+      "address": "Waluj MIDC, Phase 2",
+      "city": "Chhatrapati Sambhajinagar",
+      "latitude": 19.835,
+      "longitude": 75.229,
+      "network": "Ampora",
+      "connectors": [
+        {
+          "type": "Type 2",
+          "powerKw": 22,
+          "count": 4
+        }
+      ],
+      "pricing": "₹11/kWh",
+      "hours": "08:00 – 20:00",
+      "amenities": [],
+      "phone": null,
+      "website": null
+    },
+    {
+      "id": "demo-008",
+      "name": "Bibi Ka Maqbara Visitor Parking",
+      "address": "Begumpura",
+      "city": "Chhatrapati Sambhajinagar",
+      "latitude": 19.901,
+      "longitude": 75.32,
+      "network": "VoltLane",
+      "connectors": [
+        {
+          "type": "Type 2",
+          "powerKw": 22,
+          "count": 2
+        },
+        {
+          "type": "CCS2",
+          "powerKw": 30,
+          "count": 1
+        }
+      ],
+      "pricing": null,
+      "hours": "07:00 – 21:00",
+      "amenities": [
+        "Parking"
+      ],
+      "phone": null,
+      "website": null
+    },
+    {
+      "id": "demo-009",
+      "name": "Nirala Bazar Street Chargers",
+      "address": "Nirala Bazar, Samarth Nagar",
+      "city": "Chhatrapati Sambhajinagar",
+      "latitude": 19.88,
+      "longitude": 75.329,
+      "network": "GridPoint",
+      "connectors": [
+        {
+          "type": "Bharat AC-001",
+          "powerKw": 10,
+          "count": 3
+        }
+      ],
+      "pricing": "₹10/kWh",
+      "hours": null,
+      "amenities": [],
+      "phone": null,
+      "website": null
+    },
+    {
+      "id": "demo-010",
+      "name": "Airport Short-Stay Parking",
+      "address": "Chikalthana Airport",
+      "city": "Chhatrapati Sambhajinagar",
+      "latitude": 19.867,
+      "longitude": 75.398,
+      "network": "ChargeHub Demo",
+      "connectors": [
+        {
+          "type": "CCS2",
+          "powerKw": 60,
+          "count": 2
+        },
+        {
+          "type": "Type 2",
+          "powerKw": 22,
+          "count": 2
+        }
+      ],
+      "pricing": "₹20/kWh",
+      "hours": "Open 24 hours",
+      "amenities": [
+        "Parking",
+        "Café"
+      ],
+      "phone": "+91 90000 00110",
+      "website": null
+    },
+    {
+      "id": "demo-011",
+      "name": "Garkheda Residency Charger",
+      "address": "Garkheda Parisar",
+      "city": "Chhatrapati Sambhajinagar",
+      "latitude": 19.859,
+      "longitude": 75.346,
+      "network": "Ampora",
+      "connectors": [
+        {
+          "type": "Type 2",
+          "powerKw": 7.4,
+          "count": 1
+        }
+      ],
+      "pricing": null,
+      "hours": null,
+      "amenities": [],
+      "phone": null,
+      "website": null
+    },
+    {
+      "id": "demo-012",
+      "name": "Paithan Road Expressway Point",
+      "address": "Paithan Road, near Kanchanwadi",
+      "city": "Chhatrapati Sambhajinagar",
+      "latitude": 19.829,
+      "longitude": 75.333,
+      "network": "GridPoint",
+      "connectors": [
+        {
+          "type": "CCS2",
+          "powerKw": 120,
+          "count": 2
+        },
+        {
+          "type": "CHAdeMO",
+          "powerKw": 50,
+          "count": 1
+        },
+        {
+          "type": "Type 2",
+          "powerKw": 22,
+          "count": 1
+        }
+      ],
+      "pricing": "₹21/kWh",
+      "hours": "Open 24 hours",
+      "amenities": [
+        "Restrooms",
+        "Food"
+      ],
+      "phone": "+91 90000 00112",
+      "website": null
+    },
+    {
+      "id": "demo-013",
+      "name": "Shivajinagar Metro Parking",
+      "address": "Near Shivajinagar Metro, JM Road",
+      "city": "Pune",
+      "latitude": 18.531,
+      "longitude": 73.847,
+      "network": "VoltLane",
+      "connectors": [
+        {
+          "type": "CCS2",
+          "powerKw": 60,
+          "count": 2
+        },
+        {
+          "type": "Type 2",
+          "powerKw": 22,
+          "count": 2
+        }
+      ],
+      "pricing": "₹19/kWh",
+      "hours": "Open 24 hours",
+      "amenities": [
+        "Parking",
+        "Restrooms"
+      ],
+      "phone": "+91 90000 00201",
+      "website": null
+    },
+    {
+      "id": "demo-014",
+      "name": "Hinjewadi Phase 1 Tech Park",
+      "address": "Hinjewadi Phase 1",
+      "city": "Pune",
+      "latitude": 18.5913,
+      "longitude": 73.7389,
+      "network": "GridPoint",
+      "connectors": [
+        {
+          "type": "CCS2",
+          "powerKw": 30,
+          "count": 4
+        },
+        {
+          "type": "Type 2",
+          "powerKw": 22,
+          "count": 4
+        }
+      ],
+      "pricing": "₹15/kWh",
+      "hours": "07:00 – 22:00",
+      "amenities": [
+        "Café",
+        "Wi-Fi"
+      ],
+      "phone": null,
+      "website": null
+    },
+    {
+      "id": "demo-015",
+      "name": "Kharadi EON Plaza",
+      "address": "EON IT Park Road, Kharadi",
+      "city": "Pune",
+      "latitude": 18.551,
+      "longitude": 73.947,
+      "network": "Ampora",
+      "connectors": [
+        {
+          "type": "CCS2",
+          "powerKw": 60,
+          "count": 2
+        }
+      ],
+      "pricing": "₹18/kWh",
+      "hours": "Open 24 hours",
+      "amenities": [
+        "Food court"
+      ],
+      "phone": "+91 90000 00203",
+      "website": null
+    },
+    {
+      "id": "demo-016",
+      "name": "Mumbai–Pune Expressway Food Mall",
+      "address": "Expressway Food Mall, Talegaon",
+      "city": "Pune",
+      "latitude": 18.735,
+      "longitude": 73.675,
+      "network": "ChargeHub Demo",
+      "connectors": [
+        {
+          "type": "CCS2",
+          "powerKw": 150,
+          "count": 4
+        },
+        {
+          "type": "CHAdeMO",
+          "powerKw": 50,
+          "count": 1
+        }
+      ],
+      "pricing": "₹23/kWh",
+      "hours": "Open 24 hours",
+      "amenities": [
+        "Restrooms",
+        "Food",
+        "Convenience store"
+      ],
+      "phone": "+91 90000 00204",
+      "website": null
+    },
+    {
+      "id": "demo-017",
+      "name": "Koregaon Park Lane 7",
+      "address": "Lane 7, Koregaon Park",
+      "city": "Pune",
+      "latitude": 18.5362,
+      "longitude": 73.894,
+      "network": "VoltLane",
+      "connectors": [
+        {
+          "type": "Type 2",
+          "powerKw": 22,
+          "count": 2
+        },
+        {
+          "type": "Bharat AC-001",
+          "powerKw": 10,
+          "count": 2
+        }
+      ],
+      "pricing": null,
+      "hours": "08:00 – 23:00",
+      "amenities": [
+        "Café"
+      ],
+      "phone": null,
+      "website": null
+    },
+    {
+      "id": "demo-018",
+      "name": "Baner Road Retail Hub",
+      "address": "Baner Road, near Balewadi Phata",
+      "city": "Pune",
+      "latitude": 18.559,
+      "longitude": 73.786,
+      "network": "GridPoint",
+      "connectors": [
+        {
+          "type": "CCS2",
+          "powerKw": 60,
+          "count": 2
+        },
+        {
+          "type": "Type 2",
+          "powerKw": 22,
+          "count": 2
+        }
+      ],
+      "pricing": "₹19/kWh",
+      "hours": "09:00 – 23:00",
+      "amenities": [
+        "Shopping",
+        "Parking"
+      ],
+      "phone": null,
+      "website": null
+    },
+    {
+      "id": "demo-019",
+      "name": "Swargate Bus Depot Chargers",
+      "address": "Swargate",
+      "city": "Pune",
+      "latitude": 18.5018,
+      "longitude": 73.8636,
+      "network": "Ampora",
+      "connectors": [
+        {
+          "type": "Bharat DC-001",
+          "powerKw": 15,
+          "count": 3
+        },
+        {
+          "type": "CCS2",
+          "powerKw": 30,
+          "count": 1
+        }
+      ],
+      "pricing": "₹14/kWh",
+      "hours": null,
+      "amenities": [
+        "Restrooms"
+      ],
+      "phone": null,
+      "website": null
+    },
+    {
+      "id": "demo-020",
+      "name": "Hadapsar Magarpatta Gate",
+      "address": "Magarpatta City, Hadapsar",
+      "city": "Pune",
+      "latitude": 18.515,
+      "longitude": 73.927,
+      "network": "VoltLane",
+      "connectors": [
+        {
+          "type": "CCS2",
+          "powerKw": 120,
+          "count": 2
+        },
+        {
+          "type": "Type 2",
+          "powerKw": 22,
+          "count": 2
+        }
+      ],
+      "pricing": "₹21/kWh",
+      "hours": "Open 24 hours",
+      "amenities": [
+        "Café",
+        "Parking",
+        "Restrooms"
+      ],
+      "phone": "+91 90000 00209",
+      "website": null
+    }
+  ]
+}
