@@ -58,6 +58,16 @@ function normalizeStation(doc, { demo = false } = {}) {
     image: pick(d.image, d.Featured_Image),
     mapsUrl,
     rating: score !== null && score > 0 ? { score, count: reviewsCount } : null,
+    access: pick(d.access),
+    // Where the record came from, for attribution. null for ChargeMate's own records.
+    source: d.dataProvider
+      ? {
+          provider: d.dataProvider,
+          license: pick(d.dataLicense),
+          url: pick(d.sourceUrl),
+          verifiedAt: d.sourceVerifiedAt ? new Date(d.sourceVerifiedAt).toISOString() : null,
+        }
+      : null,
     demo: Boolean(demo),
   };
 }

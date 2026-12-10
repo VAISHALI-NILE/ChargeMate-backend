@@ -3,7 +3,8 @@ const { normalizeStation } = require("../lib/normalizeStation");
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const STATION_COLUMNS = `id, name, address, city, latitude, longitude, network, connectors, pricing, hours,
-  amenities, phone, email, website, image, maps_url, rating_score, rating_count`;
+  amenities, phone, email, website, image, maps_url, rating_score, rating_count, access,
+  source_url, data_provider, data_license, source_verified_at`;
 
 /** Maps a `stations` row to the field names normalizeStation understands. */
 function rowToRecord(row) {
@@ -26,6 +27,11 @@ function rowToRecord(row) {
     mapsUrl: row.maps_url,
     totalScore: row.rating_score === null ? null : Number(row.rating_score),
     reviewsCount: row.rating_count,
+    access: row.access,
+    sourceUrl: row.source_url,
+    dataProvider: row.data_provider,
+    dataLicense: row.data_license,
+    sourceVerifiedAt: row.source_verified_at,
   };
 }
 

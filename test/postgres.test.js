@@ -18,7 +18,7 @@ let app;
 before(async () => {
   if (!url) return;
   pool = createPool(url);
-  await pool.query("DROP TABLE IF EXISTS station_submissions, stations");
+  await pool.query("DROP TABLE IF EXISTS station_submissions, stations, import_runs");
   await applySchema(pool);
   await applySchema(pool); // idempotent
   app = createApp({ repository: createPostgresRepository(pool) });
@@ -92,4 +92,47 @@ test("legacy route returns stored stations", opts, async () => {
   const res = await request(app).get("/Backend/test/stations");
   assert.equal(res.status, 200);
   assert.equal(res.body.length, 1);
+});
+
+test("Open Charge Map sync adds, updates and removes only its own stations", opts, async () => {
+  const { importOpenChargeMap, hoursSinceLastImport } = require("../src/openChargeMapImport");
+  const ref = {
+    ConnectionTypes: [{ ID: 33, Title: "CCS (Type 2)" }],
+    Operators: [],
+    UsageTypes: [{ ID: 1, Title: "Public" }],
+    DataProviders: [{ ID: 1, Title: "Open Charge Map Contributors", License: "CC BY 4.0" }],
+  };
+  const station = (id, title) => ({
+    ID: id,
+    DataProviderID: 1,
+    UsageTypeID: 1,
+    StatusTypeID: 50,
+    AddressInfo: { Title: title, Town: "Nashik", Latitude: 20, Longitude: 73.8 },
+    Connections: [{ ConnectionTypeID: 33, PowerKW: 50, Quantity: 1, StatusTypeID: 50 }],
+  });
+  const fakeFetch = (pois) => async (url) => ({
+    ok: true,
+    json: async () => (url.includes("referencedata") ? ref : pois),
+  });
+  const run = (pois) => importOpenChargeMap({ pool, apiKey: "test", countries: ["IN"], fetchImpl: fakeFetch(pois), log: () => {} });
+
+  assert.equal(await hoursSinceLastImport(pool), Infinity);
+  const before = (await pool.query("SELECT count(*)::int AS n FROM stations")).rows[0].n;
+
+  await run([station(1, "One"), station(2, "Two")]);
+  assert.equal((await pool.query("SELECT count(*)::int AS n FROM stations")).rows[0].n, before + 2);
+  assert.ok((await hoursSinceLastImport(pool)) < 1);
+
+  await run([station(1, "One renamed"), { ...station(3, "Three"), StatusTypeID: 100 }]);
+  const { rows } = await pool.query("SELECT name FROM stations WHERE source = 'open-charge-map' ORDER BY source_ref");
+  assert.deepEqual(rows.map((r) => r.name), ["One renamed"]);
+  // The approved host submission from the earlier test is untouched.
+  assert.equal((await pool.query("SELECT count(*)::int AS n FROM stations WHERE source = 'host-submission'")).rows[0].n, before);
+
+  const res = await request(app).get("/api/stations?q=nashik");
+  assert.equal(res.body.data[0].source.provider, "Open Charge Map Contributors");
+  assert.equal(res.body.data[0].hours, null);
+
+  await assert.rejects(run(new Array(10000).fill(station(9, "x"))), /refusing a partial sync/);
+  assert.equal((await pool.query("SELECT count(*)::int AS n FROM stations WHERE source = 'open-charge-map'")).rows[0].n, 1);
 });

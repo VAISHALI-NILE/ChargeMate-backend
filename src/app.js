@@ -1,5 +1,6 @@
 const express = require("express");
 const cors = require("cors");
+const compression = require("compression");
 const { filterStations } = require("./lib/filterStations");
 const { validateSubmission, CONNECTOR_TYPES } = require("./lib/validateSubmission");
 
@@ -10,6 +11,7 @@ const { validateSubmission, CONNECTOR_TYPES } = require("./lib/validateSubmissio
 function createApp({ repository, corsOrigin, isDbReady = () => true }) {
   const app = express();
   app.disable("x-powered-by");
+  app.use(compression());
   app.use(cors(corsOrigin ? { origin: corsOrigin.split(",").map((o) => o.trim()) } : undefined));
   app.use(express.json({ limit: "20kb" }));
 

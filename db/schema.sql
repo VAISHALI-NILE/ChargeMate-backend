@@ -50,3 +50,28 @@ CREATE TABLE IF NOT EXISTS station_submissions (
 );
 
 CREATE INDEX IF NOT EXISTS station_submissions_status_idx ON station_submissions (status);
+
+-- Imported data (e.g. Open Charge Map). Added after the first release; safe to re-run.
+ALTER TABLE stations ALTER COLUMN address DROP NOT NULL;
+ALTER TABLE stations ADD COLUMN IF NOT EXISTS source_ref text;
+ALTER TABLE stations ADD COLUMN IF NOT EXISTS source_url text;
+-- Who supplied the record and under which licence, shown to users as attribution.
+ALTER TABLE stations ADD COLUMN IF NOT EXISTS data_provider text;
+ALTER TABLE stations ADD COLUMN IF NOT EXISTS data_license text;
+-- Access conditions as published by the source, e.g. "Public - Membership Required".
+ALTER TABLE stations ADD COLUMN IF NOT EXISTS access text;
+-- When the source says the record was last verified (not a live status).
+ALTER TABLE stations ADD COLUMN IF NOT EXISTS source_verified_at timestamptz;
+CREATE UNIQUE INDEX IF NOT EXISTS stations_source_ref_idx ON stations (source, source_ref);
+
+CREATE TABLE IF NOT EXISTS import_runs (
+  id          bigserial PRIMARY KEY,
+  source      text NOT NULL,
+  started_at  timestamptz NOT NULL DEFAULT now(),
+  finished_at timestamptz,
+  ok          boolean,
+  upserted    integer,
+  removed     integer,
+  skipped     integer,
+  message     text
+);

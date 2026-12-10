@@ -34,10 +34,39 @@ if (mode === "demo") {
       .then(() => {
         dbReady = true;
         console.log("Connected to PostgreSQL; schema is up to date");
+        scheduleOpenChargeMapImport(pool);
       })
       .catch((error) => {
         console.error(`Could not prepare the database (${error.message}); retrying in ${RETRY_MS / 1000}s`);
         setTimeout(init, RETRY_MS);
       });
   init();
+}
+
+/**
+ * Keeps Open Charge Map stations fresh when OCM_API_KEY is set: imports on start if the
+ * last successful import is older than OCM_SYNC_HOURS (default 24), then checks hourly.
+ */
+function scheduleOpenChargeMapImport(pool) {
+  const apiKey = process.env.OCM_API_KEY;
+  if (!apiKey) return console.log("OCM_API_KEY is not set; Open Charge Map import is off.");
+  const { importOpenChargeMap, hoursSinceLastImport } = require("./src/openChargeMapImport");
+  const { parseCountries } = require("./src/config");
+  const countries = parseCountries(process.env.OCM_COUNTRIES);
+  const everyHours = Math.max(1, Number(process.env.OCM_SYNC_HOURS) || 24);
+  let running = false;
+
+  const check = async () => {
+    if (running) return;
+    running = true;
+    try {
+      if ((await hoursSinceLastImport(pool)) >= everyHours) await importOpenChargeMap({ pool, apiKey, countries });
+    } catch (error) {
+      console.error("Open Charge Map import failed:", error.message);
+    } finally {
+      running = false;
+    }
+  };
+  check();
+  setInterval(check, 60 * 60 * 1000).unref();
 }
