@@ -20,6 +20,9 @@ npm run start:demo        # DATA_MODE=demo
 | --- | --- | --- |
 | `DATABASE_URL` | — (required in live mode) | PostgreSQL connection string, e.g. from Neon. **Never commit it.** |
 | `PG_POOL_MAX` | `5` | Maximum database connections |
+| `OCM_API_KEY` | *(off)* | Open Charge Map API key; turns on the station import. **Never commit it.** |
+| `OCM_COUNTRIES` | `IN` | Countries to import (ISO codes, comma-separated) |
+| `OCM_SYNC_HOURS` | `24` | How often to refresh imported stations |
 | `DATA_MODE` | `live` | `demo` serves `data/demo-stations.json` from memory (no DB) |
 | `PORT` | `4000` | HTTP port |
 | `CORS_ORIGIN` | *(all)* | Comma-separated allowed origins, e.g. `https://chargemate.example` |
@@ -34,7 +37,21 @@ Production uses [Neon](https://neon.tech) serverless PostgreSQL on the free plan
 
 On the free plan an idle database sleeps; the first request after a pause takes a second or two longer.
 
-The database starts empty. Stations are added by approving host submissions:
+## Stations from Open Charge Map
+
+[Open Charge Map](https://openchargemap.org) is a free, open registry of charging stations. With `OCM_API_KEY` set (free key from [openchargemap.org/site/develop/api](https://openchargemap.org/site/develop/api)), the server imports stations for `OCM_COUNTRIES` when it starts, if the last import is older than `OCM_SYNC_HOURS`, and checks again every hour.
+
+- Only values Open Charge Map has are stored; anything missing stays empty.
+- Stations reported as not working, temporarily unavailable, planned or removed, and private sites, are left out. Open Charge Map statuses are reported by people and operators, not live feeds, so they are **never** shown as availability.
+- Each station keeps its data provider, licence and a link back. Most records are **CC BY 4.0**, which requires visible credit; the frontend shows it.
+- Each sync adds new stations, updates changed ones and removes ones no longer listed. Stations from other sources (approved host submissions) are never touched. A sync that may be incomplete is refused rather than deleting stations.
+- Runs are recorded in the `import_runs` table.
+
+Run it by hand: `npm run import:ocm` (or `npm run import:ocm -- IN NP`).
+
+## Host submissions
+
+Stations can also be added by approving host submissions:
 
 ```bash
 npm run submissions                  # list pending
@@ -67,11 +84,13 @@ While the database is unreachable the server still starts, data routes return **
   "network": "…", "connectors": [{ "type": "CCS2", "powerKw": 60, "count": 2 }],
   "pricing": "₹18/kWh", "hours": "Open 24 hours", "amenities": [],
   "phone": "…", "email": null, "website": null, "image": null, "mapsUrl": null,
-  "rating": null, "demo": false
+  "rating": null, "access": "Public - Membership Required",
+  "source": { "provider": "Open Charge Map Contributors", "license": "…CC BY 4.0", "url": "https://openchargemap.org/…", "verifiedAt": "…" },
+  "demo": false
 }
 ```
 
-Unknown fields are `null` (or empty arrays). The normaliser accepts both the original scraped records (`Place_name`, `Address1`, `Location`, `Phone`, …) and the schema shape.
+Unknown fields are `null` (or empty arrays). `source` is `null` for ChargeMate's own records. The normaliser accepts both the original scraped records (`Place_name`, `Address1`, `Location`, `Phone`, …) and the schema shape.
 
 ## Structure
 
@@ -81,7 +100,7 @@ db/schema.sql                tables (created automatically on start; safe to re-
 src/app.js                   routes, validation, error handling
 src/db.js                    connection pool and schema setup
 src/repositories/            postgresRepository (live) and memoryRepository (demo/tests)
-scripts/                     db-setup and submission review tools
+scripts/                     db-setup, Open Charge Map import, submission review
 src/lib/                     normalisation, filtering, submission validation
 data/demo-stations.json      FICTIONAL sample data
 test/                        node:test + supertest
