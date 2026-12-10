@@ -1,12 +1,12 @@
 # ChargeMate — API
 
-Express + MongoDB (Mongoose) API for [ChargeMate](https://github.com/VAISHALI-NILE/ChargeMate-Frontend), an EV charging-station finder.
+Express + PostgreSQL API for [ChargeMate](https://github.com/VAISHALI-NILE/ChargeMate-Frontend), an EV charging-station finder.
 
 ## Quick start
 
 ```bash
 npm install
-cp .env.example .env      # set MONGODB_URI
+cp .env.example .env      # set DATABASE_URL
 npm start                 # http://localhost:4000
 ```
 
@@ -18,10 +18,30 @@ npm run start:demo        # DATA_MODE=demo
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `MONGODB_URI` | — (required in live mode) | MongoDB connection string. **Never commit it.** |
+| `DATABASE_URL` | — (required in live mode) | PostgreSQL connection string, e.g. from Neon. **Never commit it.** |
+| `PG_POOL_MAX` | `5` | Maximum database connections |
 | `DATA_MODE` | `live` | `demo` serves `data/demo-stations.json` from memory (no DB) |
 | `PORT` | `4000` | HTTP port |
 | `CORS_ORIGIN` | *(all)* | Comma-separated allowed origins, e.g. `https://chargemate.example` |
+
+## Database (Neon, free)
+
+Production uses [Neon](https://neon.tech) serverless PostgreSQL on the free plan (no card required). Any PostgreSQL 13+ works.
+
+1. Create a Neon project and copy its connection string (Dashboard → **Connect**). It ends in `?sslmode=require`.
+2. Set it as `DATABASE_URL` on the host (Render → Environment). Never commit it.
+3. Deploy. Tables are created on start; `npm run db:setup` does the same by hand.
+
+On the free plan an idle database sleeps; the first request after a pause takes a second or two longer.
+
+The database starts empty. Stations are added by approving host submissions:
+
+```bash
+npm run submissions                  # list pending
+npm run submissions -- show <id>     # full details
+npm run submissions -- approve <id>  # publish as a station (only what the host submitted)
+npm run submissions -- reject <id>
+```
 
 ## Endpoints
 
@@ -31,12 +51,12 @@ npm run start:demo        # DATA_MODE=demo
 | `GET /api/stations` | Normalised stations. Optional query: `q`, `connector` (comma list), `speed` (`standard`/`fast`/`ultra`), `network`. Response `{ data, meta: { total, mode } }` |
 | `GET /api/stations/:id` | One station, or 404 |
 | `GET /api/connector-types` | Accepted connector types |
-| `POST /api/station-submissions` | Host submission. Validated; stored with `status: "pending"` in a separate collection. 201 on success, 422 with `fields` on validation errors |
-| `GET /Backend/test/stations` | Legacy route (raw documents), kept for older frontends |
+| `POST /api/station-submissions` | Host submission. Validated; stored with `status: "pending"` in a separate table. 201 on success, 422 with `fields` on validation errors |
+| `GET /Backend/test/stations` | Legacy route (stored station records), kept for older frontends |
 
 `meta.mode` is `"demo"` whenever sample data is served — clients must label it as not real.
 
-While MongoDB is unreachable the server still starts and data routes return **503**, instead of hanging.
+While the database is unreachable the server still starts, data routes return **503** instead of hanging, and it retries every 15 seconds.
 
 ### Station shape
 
@@ -51,15 +71,17 @@ While MongoDB is unreachable the server still starts and data routes return **50
 }
 ```
 
-Unknown fields are `null` (or empty arrays). The normaliser accepts both the original scraped records (`Place_name`, `Address1`, `Location`, `Phone`, …) and the schema shape. New optional schema fields (`city`, `network`, `connectors`, `pricing`, `amenities`) are additive — no migration needed.
+Unknown fields are `null` (or empty arrays). The normaliser accepts both the original scraped records (`Place_name`, `Address1`, `Location`, `Phone`, …) and the schema shape.
 
 ## Structure
 
 ```
 server.js                    entry: env, DB connection, start
+db/schema.sql                tables (created automatically on start; safe to re-run)
 src/app.js                   routes, validation, error handling
-src/models/                  Mongoose schemas (original + StationSubmission)
-src/repositories/            mongoRepository (live) and memoryRepository (demo/tests)
+src/db.js                    connection pool and schema setup
+src/repositories/            postgresRepository (live) and memoryRepository (demo/tests)
+scripts/                     db-setup and submission review tools
 src/lib/                     normalisation, filtering, submission validation
 data/demo-stations.json      FICTIONAL sample data
 test/                        node:test + supertest
@@ -72,8 +94,14 @@ npm test
 npm run lint   # syntax check
 ```
 
+The PostgreSQL tests run only when `TEST_DATABASE_URL` points at a **throwaway** database (they drop and recreate its tables):
+
+```bash
+TEST_DATABASE_URL=postgresql://postgres@localhost:5432/chargemate_test npm test
+```
+
 ## Security notes
 
-- An earlier version committed a MongoDB connection string with a password. **That password must be rotated**; it remains in git history.
+- An earlier version committed a MongoDB connection string with a password; it remains in git history. That database no longer exists, but the password should not be reused anywhere.
 - The old `GET /Backend/test/users` route exposed every user's details, including passwords, and has been removed.
-- The `users` collection stores plaintext passwords in its original schema. Hash passwords (bcrypt/argon2) before adding any login feature.
+- There are no user accounts. If a login feature is added later, hash passwords (bcrypt/argon2).

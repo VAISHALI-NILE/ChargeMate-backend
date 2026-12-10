@@ -4,7 +4,7 @@ const { filterStations } = require("./lib/filterStations");
 const { validateSubmission, CONNECTOR_TYPES } = require("./lib/validateSubmission");
 
 /**
- * Builds the Express app around a repository (MongoDB in production, in-memory in demo/test).
+ * Builds the Express app around a repository (PostgreSQL in production, in-memory in demo/test).
  * @param {{ repository: object, corsOrigin?: string, isDbReady?: () => boolean }} options
  */
 function createApp({ repository, corsOrigin, isDbReady = () => true }) {

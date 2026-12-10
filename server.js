@@ -1,7 +1,5 @@
 require("dotenv").config();
-const mongoose = require("mongoose");
 const { createApp } = require("./src/app");
-const { createMongoRepository } = require("./src/repositories/mongoRepository");
 const { createMemoryRepository } = require("./src/repositories/memoryRepository");
 
 const port = process.env.PORT || 4000;
@@ -12,21 +10,34 @@ if (mode === "demo") {
   const app = createApp({ repository: createMemoryRepository(), corsOrigin });
   app.listen(port, () => console.log(`ChargeMate API (DEMO data) listening on port ${port}`));
 } else {
-  const uri = process.env.MONGODB_URI;
-  if (!uri) {
-    console.error("MONGODB_URI is not set. Set it (see .env.example) or run with DATA_MODE=demo.");
+  const { createPool, applySchema } = require("./src/db");
+  const { createPostgresRepository } = require("./src/repositories/postgresRepository");
+
+  const connectionString = process.env.DATABASE_URL;
+  if (!connectionString) {
+    console.error("DATABASE_URL is not set. Set it (see .env.example) or run with DATA_MODE=demo.");
     process.exit(1);
   }
-  const app = createApp({
-    repository: createMongoRepository(),
-    corsOrigin,
-    isDbReady: () => mongoose.connection.readyState === 1,
-  });
-  // Start listening immediately so health checks and clear 503s work even while the DB is down.
+
+  const pool = createPool(connectionString);
+  pool.on("error", (error) => console.error("PostgreSQL pool error:", error.message));
+
+  let dbReady = false;
+  const app = createApp({ repository: createPostgresRepository(pool), corsOrigin, isDbReady: () => dbReady });
+
+  // Listen immediately so health checks and clear 503s work while the database is still connecting.
   app.listen(port, () => console.log(`ChargeMate API listening on port ${port}`));
-  mongoose
-    .connect(uri, { serverSelectionTimeoutMS: 10000 })
-    .then(() => console.log("Connected to MongoDB"))
-    .catch((error) => console.error("Error connecting to MongoDB:", error.message));
-  mongoose.connection.on("error", (error) => console.error("MongoDB error:", error.message));
+
+  const RETRY_MS = 15000;
+  const init = () =>
+    applySchema(pool)
+      .then(() => {
+        dbReady = true;
+        console.log("Connected to PostgreSQL; schema is up to date");
+      })
+      .catch((error) => {
+        console.error(`Could not prepare the database (${error.message}); retrying in ${RETRY_MS / 1000}s`);
+        setTimeout(init, RETRY_MS);
+      });
+  init();
 }
