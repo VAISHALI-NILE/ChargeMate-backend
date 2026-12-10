@@ -3,7 +3,7 @@
  *
  * The production collection contains records in two shapes:
  *  - the original scraped shape (Place_name, Address1, Location, Phone, Featured_Image …)
- *  - the Mongoose schema shape (name, location, coordinates, hours, phone …)
+ *  - the schema shape (name, address or location, coordinates or latitude/longitude, hours, phone …)
  * Missing values stay `null` so clients can show an honest "not provided" state.
  */
 const pick = (...values) => {

@@ -7,18 +7,19 @@
     "dev": "node --watch server.js",
     "start:demo": "DATA_MODE=demo node server.js",
     "test": "node --test test/*.test.js",
-    "lint": "node --check server.js && for f in src/*/*.js src/*.js; do node --check $f || exit 1; done"
+    "lint": "node --check server.js && for f in src/*.js src/*/*.js scripts/*.js; do node --check $f || exit 1; done",
+    "db:setup": "node scripts/db-setup.js",
+    "submissions": "node scripts/submissions.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "description": "ChargeMate API — EV charging station discovery",
+  "description": "ChargeMate API — EV charging station discovery (Express + PostgreSQL)",
   "dependencies": {
     "cors": "^2.8.5",
     "dotenv": "^18.0.10",
     "express": "^4.19.2",
-    "mongodb": "^6.6.2",
-    "mongoose": "^8.4.0"
+    "pg": "^8.23.1"
   },
   "devDependencies": {
     "supertest": "^7.3.2"
